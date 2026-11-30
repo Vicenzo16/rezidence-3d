@@ -142,6 +142,15 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
 #gal figure{position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/8}
 #gal img{width:100%;height:100%;object-fit:cover;display:block;transition:.5s}#gal figure:hover img{transform:scale(1.06)}
 #gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+#vBtn{position:fixed;right:34px;bottom:74px;z-index:30;display:none;align-items:center;gap:16px;padding:10px 26px 10px 10px;background:rgba(20,22,22,.82);border:1px solid #c9a961;color:#f1e6cc;cursor:pointer;backdrop-filter:blur(8px);transition:.3s;font-family:inherit;text-align:left}
+#vBtn:hover{background:rgba(201,169,97,.2);transform:translateY(-2px)}body.photo #vBtn.on{display:flex}
+#vBtn .th{position:relative;width:150px;height:84px;background-size:cover;background-position:center;flex:none}
+#vBtn .th:after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(201,169,97,.95) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.500z' fill='%23171919'/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+#vBtn b{display:block;font-size:19px;font-weight:500;letter-spacing:.04em}#vBtn span{display:block;margin-top:4px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a39d8e}
+#vp{position:fixed;inset:0;z-index:70;background:rgba(6,7,7,.97);display:none;align-items:center;justify-content:center;flex-direction:column}#vp.show{display:flex}
+#vp video{max-width:94vw;max-height:80vh;box-shadow:0 20px 80px #000;background:#000}#vp .btn{position:absolute;right:22px;top:20px}
+#vpCap{margin-top:16px;text-align:center;font-size:12.5px;letter-spacing:.06em}#vpCap small{display:block;margin-top:5px;color:var(--mute);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:820px){#vBtn{right:12px;left:12px;bottom:auto;top:calc(52vh - 78px);padding:6px 14px 6px 6px}#vBtn .th{width:96px;height:54px}#vBtn b{font-size:15px}}
 #lb{position:fixed;inset:0;z-index:60;background:rgba(6,7,7,.95);display:none;align-items:center;justify-content:center;flex-direction:column}
 #lb.show{display:flex}#lb img{max-width:94vw;max-height:80vh;box-shadow:0 20px 80px #000}
 #lbCap{margin-top:16px;text-align:center;font-size:12.5px;color:var(--ink);letter-spacing:.06em}#lbCap small{display:block;margin-top:5px;color:var(--mute);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
@@ -166,6 +175,8 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
 <div id="iNote">Vizualizace · ilustrační</div>
 </div>
 <div id="lb"><button class="btn" id="lbX">Zavřít ✕</button><button class="btn" id="lbP">‹</button><button class="btn" id="lbN">›</button><img id="lbImg" alt="Vizualizace interiéru"><div id="lbCap"></div></div>
+<button id="vBtn"><div class="th"></div><div><b>Video bytu</b><span>Průlet bytem · 20 s</span></div></button>
+<div id="vp"><button class="btn" id="vpX">Zavřít ✕</button><video id="vpV" controls playsinline preload="none"></video><div id="vpCap"></div></div>
 <div id="load"><div class="caps">Praha 8 · Libeň</div><h1 class="serif">Ébéniste</h1><div class="serif" style="font-size:20px;letter-spacing:.08em;color:#e3cc9a;margin-bottom:14px">Rezidence Na Truhlářce</div><div class="caps" style="color:#a39d8e">načítám model</div></div>
 <canvas id="c"></canvas>
 <div id="uPhoto"><img id="uImg" alt="Vizualizace bytu"><div id="uCap">Vizualizace bytu podle projektu · zařízení ilustrační. Tmavé plochy jsou schodiště a společné prostory, nejsou součástí bytu. Přesné rozměry ve 2D půdorysu.</div></div>
@@ -191,7 +202,8 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
   <div id="floorsw"></div>
   <div id="rooms"></div>
   <div class="acts">
-    <button class="btn gold wide" id="bWalk">Projít byt</button>
+    <button class="btn gold wide" id="bVid">▶ Video bytu</button>
+    <button class="btn wide" id="bWalk">Projít byt</button>
     <button class="btn" id="b2d">2D půdorys</button>
     <button class="btn" id="bPh">Otáčet ve 3D</button>
     <button class="btn" id="bVR">VR brýle</button>
@@ -223,7 +235,7 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
 <p>Pozemek se svažuje od ulice do zahrady. Z ulice se proto vchází do prvního nadzemního podlaží a byt v nejnižším podlaží má vlastní vstup a terasu přímo v zahradě. Každý byt má nový plynový kondenzační kotel, vlastní měření a díl zahrady.</p>
 <ul>
 <li><b>Adresa</b>Na Truhlářce 1486/37, Praha 8 – Libeň</li>
-<li><b>Byty</b>čtyři byty 3+kk, 52,9 až 63,9 m², každý na vlastním podlaží</li>
+<li><b>Byty</b>čtyři byty 3+kk, 55,5 až 67,8 m², každý na vlastním podlaží</li>
 <li><b>Podlaží</b>suterén otevřený do zahrady, dvě nadzemní podlaží a obytné podkroví</li>
 <li><b>Pozemek</b>490 m², z toho zahrada 323 m²</li>
 <li><b>Zahrada</b>byt v 1. PP má terasu u domu, byt v 1. NP terasu pod ní, 2. NP a podkroví mají každý polovinu spodní části zahrady</li>
@@ -257,10 +269,10 @@ const ROOMS={
 '3.02':['Chodba',4.2],'3.03':['Ložnice',15.7],'3.04':['Koupelna',3.6],'3.05':['Obývací pokoj + kk',15.7],'3.06':['Ložnice',8.5],
 '4.01':['Chodba',5.8],'4.02':['Koupelna',6.1],'4.03':['Ložnice',15.9],'4.04':['Obývací pokoj + kk',16.7],'4.05':['Ložnice',8.4]};
 const UNITS=[
- {id:1,name:'Byt 1',disp:'3+kk',where:'1. PP · vlastní vstup ze zahrady, terasa',area:63.9,floors:[1],rooms:['1.02','1.03','1.06','1.05','1.07','1.08','1.01','1.04','1.09'],plus:'Vlastní vstup · terasa a zahrada',st:'Volný',start:[6.07,4.29,1.57]},
+ {id:1,name:'Byt 1',disp:'3+kk',where:'1. PP · vlastní vstup ze zahrady, terasa',area:67.8,floors:[1],rooms:['1.02','1.03','1.06','1.05','1.07','1.08','1.01','1.04','1.09'],plus:'Vlastní vstup · terasa a zahrada',st:'Volný',start:[6.07,4.29,1.57]},
  {id:2,name:'Byt 2',disp:'3+kk',where:'1. NP · vstup z ulice Na Truhlářce',area:63.2,floors:[2],rooms:['2.05','2.03','2.06','2.04','2.07','2.02'],plus:'Dvě koupelny · díl zahrady',st:'Volný',start:[2.18,8.3,0]},
  {id:3,name:'Byt 3',disp:'3+kk',where:'2. NP · balkon do zahrady',area:55.5,floors:[3],rooms:['3.05','3.03','3.06','3.04','3.02'],plus:'Balkon · díl zahrady',st:'Volný',start:[4.1,6.65,0]},
- {id:4,name:'Byt 4',disp:'3+kk',where:'Podkroví · vikýře, velké okno, klimatizace',area:52.9,floors:[4],rooms:['4.04','4.03','4.05','4.02','4.01'],plus:'Klimatizace · díl zahrady',st:'Volný',start:[2.03,6.2,0]}];
+ {id:4,name:'Byt 4',disp:'3+kk',where:'Podkroví · vikýře, velké okno, klimatizace',area:56.4,floors:[4],rooms:['4.04','4.03','4.05','4.02','4.01'],plus:'Klimatizace · díl zahrady',st:'Volný',start:[2.03,6.2,0]}];
 // otvory: [x0,y0,x1,y1,typ,parapet,nadprazi,(osa)]  typ: w okno, d dvere/pruchod, e vstupni dvere, b francouzske okno
 const OP={},TILES={},FOOT={};for(let f=1;f<=4;f++){OP[f]=PLAN[f].op;TILES[f]=PLAN[f].tiles;FOOT[f]=PLAN[f].foot;}
 const RAISED=PLAN[1].raised,STEPS=PLAN[1].steps;
@@ -601,6 +613,10 @@ function setLifts(instant){for(let f=1;f<=4;f++)ledG[f].visible=mode!=='unit';li
 // fotorealisticke vizualizace interieru + uvodni obrazovka
 const RCAP=['obývací pokoj s kuchyní','ložnice'];let lbU=1,lbI=0;
 function lbShow(u,i){lbU=u;lbI=(i+2)%2;$('#lbImg').src=RIMG[u][lbI];$('#lbCap').innerHTML='Byt '+u+' · '+RCAP[lbI]+'<small>Vizualizace interiéru · návrh zařízení, ilustrační</small>';$('#lb').classList.add('show');}
+function vpShow(u){const v=$('#vpV');v.src='vid/u'+u+'.mp4';$('#vpCap').innerHTML='Byt '+u+' · průlet bytem<small>Vizualizace · zařízení a okolí ilustrační</small>';$('#vp').classList.add('show');const p=v.play();if(p&&p.catch)p.catch(()=>{});}
+function vpHide(){const v=$('#vpV');v.pause();v.removeAttribute('src');v.load();$('#vp').classList.remove('show');}
+$('#vpX').onclick=vpHide;$('#vp').onclick=e=>{if(e.target.id==='vp')vpHide();};$('#vBtn').onclick=()=>sel&&vpShow(sel.id);$('#bVid').onclick=()=>sel&&vpShow(sel.id);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#vp').classList.contains('show'))vpHide();});
 function galFill(u){const g=$('#gal');g.innerHTML='';RIMG[u].forEach((src,i)=>{const f=document.createElement('figure');f.innerHTML='<img src="'+src+'" alt=""><figcaption>'+(i?'Ložnice':'Obývací pokoj')+'</figcaption>';f.onclick=()=>lbShow(u,i);g.appendChild(f);});}
 $('#lbX').onclick=()=>$('#lb').classList.remove('show');$('#lbP').onclick=()=>lbShow(lbU,lbI-1);$('#lbN').onclick=()=>lbShow(lbU,lbI+1);$('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').classList.remove('show');};
 addEventListener('keydown',e=>{if(!$('#lb').classList.contains('show'))return;if(e.key==='Escape')$('#lb').classList.remove('show');if(e.key==='ArrowLeft')lbShow(lbU,lbI-1);if(e.key==='ArrowRight')lbShow(lbU,lbI+1);});
@@ -646,7 +662,7 @@ function selectUnit(id,floor){sel=UNITS.find(u=>u.id===id);mode='unit';curF=floo
  unitsEl.classList.add('hide');$('#detail').classList.remove('hide');$('#bHome').style.display='';$('#bExp').style.display='none';$('#bRot').style.display='none';$('#brand').style.opacity=.0;
  $('#walkui').style.display='none';$('#mini').style.display='none';
  $('#dTag').textContent=sel.where;$('#dName').textContent=sel.name;$('#dSub').textContent=sel.st+' · po kompletní rekonstrukci. K bytu patří vlastní díl zahrady. Zobrazeno podle projektu, ilustrační.';
- galFill(sel.id);$('#uImg').src=IMG['p'+sel.id];setPhoto(curF===sel.floors[0]);
+ galFill(sel.id);$('#uImg').src=IMG['p'+sel.id];$('#vBtn').classList.add('on');$('#vBtn .th').style.backgroundImage='url('+RIMG[sel.id][0]+')';setPhoto(curF===sel.floors[0]);
  $('#dKpi').innerHTML='<div><b>'+String(sel.area).replace('.',',')+' m²</b><span>Plocha</span></div><div><b>'+sel.disp+'</b><span>Dispozice</span></div><div><b>'+FNAME[sel.floors[0]]+'</b><span>Podlaží</span></div>';
  const sw=$('#floorsw');sw.innerHTML='';if(sel.floors.length>1)sel.floors.forEach(f=>{const b=document.createElement('button');b.className='btn'+(f===curF?' on':'');b.textContent=FNAME[f];b.onclick=()=>selectUnit(sel.id,f);sw.appendChild(b);});
  let html='<table>';sel.floors.forEach(f=>{if(sel.floors.length>1)html+='<tr class="grp"><td colspan="2">'+FNAME[f]+'</td></tr>';sel.rooms.filter(r=>+r[0]===f).forEach(r=>{html+='<tr data-r="'+r+'"><td>'+ROOMS[r][0]+'</td><td>'+String(ROOMS[r][1].toFixed(1)).replace('.',',')+' m²</td></tr>';});});
@@ -808,7 +824,7 @@ setHint();$('#bDay').onclick=()=>{night=!night;setEnv(envLit);};$('#iDN').onclic
 // parametry pro odkazy a kontrolu: ?u=2&f=4&walk=1&plan=1&exp=1&th=..&ph=..
 let ONLY=false;const ONLYBG=new THREE.Color(0x171a19);const q=new URLSearchParams(location.search);night=q.get('night')==='1';setEnv(false);if(q.get('about'))$('#about').classList.add('show');if(q.get('solid'))scene.traverse(o=>{if(o.material&&o.material.opacity===.16){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.color.setHex(0xd9d2c0);o.material.needsUpdate=true;o.castShadow=true;}});if(q.get('hi')){hiFix=+q.get('hi');gardShow(0);}if(q.get('clean')){const st=document.createElement('style');st.textContent='body>*:not(canvas){display:none!important}';document.head.appendChild(st);}if(q.get('li'))LI=+q.get('li');
 if(q.get('iv'))iv=q.get('iv')==='g'?'g':+q.get('iv');if(night)$('#iDN').textContent='☀ Den';ivSet(ivSrc(iv),true);ivPolys();ivWarm();if(q.get('rot'))setTimeout(ivRot,600);
-if((q.get('shot')||q.get('u'))&&!q.get('intro'))introShow(false);if(q.get('ihot'))iHot(+q.get('ihot'));if(q.get('lb'))lbShow(+q.get('lb'),0);
+if((q.get('shot')||q.get('u'))&&!q.get('intro'))introShow(false);if(q.get('ihot'))iHot(+q.get('ihot'));if(q.get('vp'))vpShow(+q.get('vp'));if(q.get('lb'))lbShow(+q.get('lb'),0);
 if(q.get('u')){selectUnit(+q.get('u'),q.get('f')?+q.get('f'):undefined);if(q.get('walk')){const p=q.get('pos');startWalk(p?p.split(',').map(Number):undefined);}if(q.get('plan'))showPlan();if(q.get('photo')==='0'||q.get('only')||q.get('walk'))setPhoto(false);}
 if(q.get('exp')){$('#bExp').click();}
 setFur(q.get('fur')!=='0');if(q.get('li'))LI=+q.get('li');if(q.get('std'))$('#std').classList.add('show');
