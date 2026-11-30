@@ -95,6 +95,8 @@ body.wph #wph{display:block}body.wph #bInfo,body.wph #bStd,body.wph #bDay,body.w
 @media (orientation:portrait){#wphCap em{display:block}}body.wph #hint,body.wph #note,body.wph #foot{display:none}
 #wph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #wph img.on{opacity:1}
+body.wpn #wph{background:none;pointer-events:none}body.wpn #wph img{display:none}body.wpn #wph .nav{pointer-events:auto}body.wpn #wph:after{background:linear-gradient(180deg,rgba(8,9,9,.4),transparent 16%,transparent 78%,rgba(8,9,9,.6))}
+#wphCap i{display:none;font-style:normal;margin-top:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}body.wpn #wphCap i{display:block}body.wpn #wphCap em{display:none!important}
 #wph:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,9,.55),transparent 22%,transparent 68%,rgba(8,9,9,.72));pointer-events:none}
 #wphCap{position:absolute;left:34px;bottom:30px;z-index:2;color:#f4efe4;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 #wphCap b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:40px;letter-spacing:.02em;line-height:1.05}
@@ -753,14 +755,15 @@ function solid(f,x,y){const bc=PLAN[f].balc;if(bc&&x>bc[0]+.04&&x<bc[2]-.04&&y>b
 function blocked(f,x,y){const r=.2;if(solid(f,x,y))return true;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(solid(f,x+Math.cos(a)*r,y+Math.sin(a)*r))return true;}return false;}
 function floorY(f,x,y){return FZ[f]+(f===1?fh1(x,y):0);}
 const WST={"1.02":[3.6,3.5,-0.675],"1.03":[2.4,4.5,0.447],"1.06":[3.33,7.91,-1.947],"1.05":[3.33,6.81,-1.043],"1.07":[0.75,10.25,-2.214],"1.08":[0.7,8.5,3.14],"1.01":[3.65,4.44,-1.509],"1.04":[1.82,5.41,-3.0],"1.09":[0.58,5.41,-3.032],"2.05":[3.75,4.6,-0.656],"2.03":[3.65,10.17,-1.011],"2.06":[0.58,3.29,-0.571],"2.04":[5.49,6.18,-2.338],"2.07":[2.07,5.95,0],"2.02":[2.25,9.0,0],"3.05":[6.55,2.8,1.197],"3.03":[3.65,8.07,-1.809],"3.06":[0.58,3.11,-0.599],"3.04":[5.49,5.49,-2.505],"3.02":[4.1,7.2,0],"4.04":[3.7,4.5,-0.65],"4.03":[3.34,7.46,-0.996],"4.05":[0.58,3.23,-0.62],"4.02":[0.58,9.19,-1.23],"4.01":[1.82,4.2,-2.975]};
-let wCur=null,wTop=0;
-function wList(){return sel?sel.rooms.filter(r=>WIMG[r]&&WST[r]):[];}
-function wShow(r){if(!WIMG[r])return;wCur=r;const s=WST[r];if(+r[0]!==curF){curF=+r[0];}walk.x=s[0];walk.y=s[1];walk.yaw=s[2];walk.pitch=0;walk.to=null;walk.h=floorY(curF,s[0],s[1]);
- document.body.classList.add('wph');const n=$('#wph'+(wTop?'A':'B')),o=$('#wph'+(wTop?'B':'A'));wTop=1-wTop;n.style.objectPosition='50% 50%';n.onload=()=>{n.classList.add('on');o.classList.remove('on');};n.src=WIMG[r];if(n.complete&&n.naturalWidth)n.onload();
- const L=wList(),i=L.indexOf(r);$('#wphCap').innerHTML='<b>'+ROOMS[r][0]+'</b><span>'+String(ROOMS[r][1].toFixed(1)).replace('.',',')+' m² · '+(i+1)+' / '+L.length+'</span><small>Vizualizace interiéru podle projektu · návrh zařízení, ilustrační</small><em>↔ Tažením se rozhlédnete</em>';
+let wCur=null,wTop=0,wPn=false;const PN=r=>!!(PIMG[r]&&VST[r]);
+function wList(){return sel?sel.rooms.filter(r=>PN(r)||(WIMG[r]&&WST[r])):[];}
+function wShow(r){if(!WIMG[r]&&!PN(r))return;const pn=PN(r);wCur=r;const s=pn?VST[r]:WST[r];if(+r[0]!==curF){curF=+r[0];}walk.x=s[0];walk.y=s[1];walk.yaw=s[2];walk.pitch=0;walk.to=null;walk.h=floorY(curF,s[0],s[1]);
+ document.body.classList.add('wph');document.body.classList.toggle('wpn',pn);if(pn){if(!wPn){wPn=true;vrOn(true);}vrPrev=true;VRP=r;vrGo(r);camera.fov=innerHeight>innerWidth?98:76;camera.updateProjectionMatrix();}else{if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);}}
+ if(!pn){const n=$('#wph'+(wTop?'A':'B')),o=$('#wph'+(wTop?'B':'A'));wTop=1-wTop;n.style.objectPosition='50% 50%';n.onload=()=>{n.classList.add('on');o.classList.remove('on');};n.src=WIMG[r];if(n.complete&&n.naturalWidth)n.onload();}
+ const L=wList(),i=L.indexOf(r);$('#wphCap').innerHTML='<b>'+ROOMS[r][0]+'</b><span>'+String(ROOMS[r][1].toFixed(1)).replace('.',',')+' m² · '+(i+1)+' / '+L.length+'</span><small>Vizualizace interiéru podle projektu · návrh zařízení, ilustrační</small><em>↔ Tažením se rozhlédnete</em>'+(pn?'<i>Tažením se rozhlédnete dokola · šipkami další místnost</i>':'');
  document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===r));const t=$('#bW3');if(t)t.textContent='Volný pohyb ve 3D';
- const nx=L[(i+1)%L.length];if(nx){const p=new Image();p.src=WIMG[nx];}}
-function wHide(){wCur=null;document.body.classList.remove('wph');document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.remove('on'));const t=$('#bW3');if(t)t.textContent='Fotorealistický pohled';}
+ const nx=L[(i+1)%L.length];if(nx&&!pn&&WIMG[nx]){const p=new Image();p.src=WIMG[nx];}}
+function wHide(){wCur=null;if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);camera.fov=72;camera.updateProjectionMatrix();}document.body.classList.remove('wph','wpn');document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.remove('on'));const t=$('#bW3');if(t)t.textContent='Fotorealistický pohled';}
 function wStep(d){const L=wList();if(!L.length)return;let i=L.indexOf(wCur);wShow(L[(i+d+L.length)%L.length]);}
 (function(){$('#wphP').onclick=()=>wStep(-1);$('#wphN').onclick=()=>wStep(1);let x0=null,p0=50,mv=0;const el=$('#wph');
  el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;x0=e.clientX;mv=0;const im=$('#wph'+(wTop?'B':'A'));p0=parseFloat(im.style.objectPosition)||50;});
@@ -773,8 +776,8 @@ function startWalk(pos,raw){if(!sel)return;setPhoto(false);mode='walk';tween=nul
  const ui=$('#walkui');ui.innerHTML='';ui.style.display='flex';
  {const b=document.createElement('button');b.className='btn gold';b.textContent='Vizualizace';b.onclick=()=>lbShow(sel.id,0);ui.appendChild(b);}
  sel.floors.forEach(f=>{if(sel.floors.length>1){const b=document.createElement('button');b.className='btn'+(f===curF?' on':'');b.textContent=FNAME[f];b.onclick=()=>{curF=f;wCur=null;startWalk();};ui.appendChild(b);}});
- sel.rooms.filter(r=>+r[0]===curF).forEach(r=>{const p=PLAN[curF].labels[r];if(!p)return;const b=document.createElement('button');b.className='btn';b.textContent=ROOMS[r][0];b.dataset.r=r;b.onclick=()=>{if(WIMG[r])wShow(r);else{let q=nearFree(curF,p[0],p[1]);if(q){walk.x=q[0];walk.y=q[1];walk.to=null;}}};ui.appendChild(b);});
- {const b=document.createElement('button');b.className='btn';b.id='bW3';b.textContent='Volný pohyb ve 3D';b.onclick=()=>{if(wCur)wHide();else{const L=wList().filter(r=>+r[0]===curF);const r0=PLAN[curF].rooms.find(r=>walk.x>=r[1]&&walk.x<=r[3]&&walk.y>=r[2]&&walk.y<=r[4]);wShow(r0&&WIMG[r0[0]]&&L.includes(r0[0])?r0[0]:L[0]);}};ui.appendChild(b);}
+ sel.rooms.filter(r=>+r[0]===curF).forEach(r=>{const p=PLAN[curF].labels[r];if(!p)return;const b=document.createElement('button');b.className='btn';b.textContent=ROOMS[r][0];b.dataset.r=r;b.onclick=()=>{if(WIMG[r]||PN(r))wShow(r);else{let q=nearFree(curF,p[0],p[1]);if(q){walk.x=q[0];walk.y=q[1];walk.to=null;}}};ui.appendChild(b);});
+ {const b=document.createElement('button');b.className='btn';b.id='bW3';b.textContent='Volný pohyb ve 3D';b.onclick=()=>{if(wCur)wHide();else{const L=wList().filter(r=>+r[0]===curF);const r0=PLAN[curF].rooms.find(r=>walk.x>=r[1]&&walk.x<=r[3]&&walk.y>=r[2]&&walk.y<=r[4]);wShow(r0&&L.includes(r0[0])?r0[0]:L[0]);}};ui.appendChild(b);}
  $('#mini').style.display='block';$('#mini').innerHTML=planSVG(curF,true)+'<div id="mroom"></div>';walk.rn=null;setHint();if(!pos&&!raw){const L=wList().filter(r=>+r[0]===curF);if(L.length)wShow(wCur&&L.includes(wCur)?wCur:L[0]);else wHide();}else wHide();}
 function nearFree(f,x,y){for(let r=0;r<1.6;r+=.15)for(let k=0;k<12;k++){const a=k*Math.PI/6;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!blocked(f,px,py))return[px,py];}return null;}
 $('#bWalk').onclick=()=>startWalk();
@@ -786,7 +789,7 @@ function stepWalk(dt){let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||
  else if(walk.to){const dx=walk.to[0]-walk.x,dy=walk.to[1]-walk.y,d=Math.hypot(dx,dy);if(d<.06)walk.to=null;else{const st=Math.min(d,3.2*dt);if(!tryMove(dx/d*st,dy/d*st))walk.to=null;}}
  const ty=floorY(curF,walk.x,walk.y);walk.h+=(ty-walk.h)*Math.min(1,dt*8);
  rig.position.set(walk.x-CX,walk.h,walk.y-CZ);
- if(!renderer.xr.isPresenting){rig.rotation.set(0,walk.yaw,0);camera.position.set(0,1.62,0);camera.rotation.set(walk.pitch,0,0);}
+ if(!renderer.xr.isPresenting){rig.rotation.set(0,walk.yaw,0);camera.position.set(0,wPn?1.6:1.62,0);camera.rotation.set(walk.pitch,0,0);}
  const mp=document.getElementById('mpos');if(mp){mp.setAttribute('transform','translate('+walk.x.toFixed(2)+','+walk.y.toFixed(2)+') rotate('+(-walk.yaw*180/Math.PI).toFixed(1)+')');
   const r=PLAN[curF].rooms.find(r=>walk.x>=r[1]-.12&&walk.x<=r[3]+.12&&walk.y>=r[2]-.12&&walk.y<=r[4]+.12);const nm=r?(ROOMS[r[0]]?ROOMS[r[0]][0]:'Společná chodba'):(walk.y<0?'Balkon':'');if(nm!==walk.rn){walk.rn=nm;document.getElementById('mroom').textContent=nm;}}}
 
@@ -872,7 +875,7 @@ function vrGo(r){vrCur=r;vrReady=false;vrFade=0;vrM.uniforms.fade.value=0;if(+r[
   g.fillStyle='#d8cfbc';g.font='34px Arial,sans-serif';g.fillText('Spoušť: další místnost  ·  Boční tlačítko: zpět  ·  Páčka: otočení',512,168);g.fillStyle='#9b9484';g.font='28px Arial,sans-serif';g.fillText('Vizualizace, ilustrační',512,220);vrHud.material.map.needsUpdate=true;vrHudT=5;};
  if(vrTex[r]&&vrTex[r].image)done(vrTex[r]);else{vrTex[r]=null;vrLoad(r,done);}}
 function vrTurn(a){const c=camera.position,y0=rig.rotation.y,y1=y0+a;const wx=rig.position.x+c.x*Math.cos(y0)+c.z*Math.sin(y0),wz=rig.position.z-c.x*Math.sin(y0)+c.z*Math.cos(y0);rig.rotation.y=y1;rig.position.x=wx-(c.x*Math.cos(y1)+c.z*Math.sin(y1));rig.position.z=wz-(-c.x*Math.sin(y1)+c.z*Math.cos(y1));}
-function vrStep(dt){if(!vrCur)return;if(vrPrev){vrM.uniforms.fade.value=vrReady?1:0;return;}const st=VST[vrCur],c=camera.position,o=vrM.uniforms.o.value;let tg=0;
+function vrStep(dt){if(!vrCur)return;if(vrPrev){vrFade=SHOT?(vrReady?1:0):vrFade+((vrReady?1:0)-vrFade)*Math.min(1,dt*7);vrM.uniforms.fade.value=vrFade;return;}const st=VST[vrCur],c=camera.position,o=vrM.uniforms.o.value;let tg=0;
  if(vrReady&&c.y>.2){if(vrSnap){vrSnap=false;vrV.set(0,0,-1).applyQuaternion(camera.quaternion);const a=Math.atan2(-vrV.x,-vrV.z),y=st[2]-a;rig.rotation.y=y;
     rig.position.set(o.x-(c.x*Math.cos(y)+c.z*Math.sin(y)),o.y-c.y,o.z-(-c.x*Math.sin(y)+c.z*Math.cos(y)));
     vrHud.position.set(o.x-Math.sin(st[2])*1.3,o.y-.28,o.z-Math.cos(st[2])*1.3);vrHud.rotation.set(0,st[2],0);}
@@ -894,7 +897,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 let last=performance.now();
 let fc=0,pr=Math.min(window.devicePixelRatio||1,2),slow=0,wasCov=false;const SHOT=/shot=1/.test(location.search),bcl=document.body.classList;
-function covered(){if(renderer.xr.isPresenting)return false;return document.hidden||!introEl.classList.contains('off')||bcl.contains('wph')||bcl.contains('photo')||$('#vp').classList.contains('show')||$('#lb').classList.contains('show');}
+function covered(){if(renderer.xr.isPresenting)return false;return document.hidden||!introEl.classList.contains('off')||(bcl.contains('wph')&&!bcl.contains('wpn'))||bcl.contains('photo')||$('#vp').classList.contains('show')||$('#lb').classList.contains('show');}
 renderer.setAnimationLoop(()=>{const now=performance.now();const raw=(now-last)/1000;const dt=Math.min(.05,raw);last=now;
  if(fc>12&&!SHOT&&!renderer.xr.isPresenting&&covered()){wasCov=true;return;}
  if(wasCov){wasCov=false;slow=0;}else if(fc>30&&!SHOT&&!renderer.xr.isPresenting){if(raw>.03)slow+=2;else if(slow>0)slow--;if(slow>40&&pr>1){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);slow=0;}}
@@ -917,7 +920,7 @@ let ONLY=false;const ONLYBG=new THREE.Color(0x171a19);const q=new URLSearchParam
 if(q.get('iv'))iv=q.get('iv')==='g'?'g':+q.get('iv');if(night)$('#iDN').textContent='☀ Den';ivSet(ivSrc(iv),true);ivPolys();ivWarm();if(q.get('rot'))setTimeout(ivRot,600);
 if((q.get('shot')||q.get('u'))&&!q.get('intro'))introShow(false);if(q.get('ihot'))iHot(+q.get('ihot'));if(q.get('vp'))vpShow(+q.get('vp'));if(q.get('rt'))uRotAt(Math.round(+q.get('rt')*12));if(q.get('lb'))lbShow(+q.get('lb'),0);
 if(q.get('u')){selectUnit(+q.get('u'),q.get('f')?+q.get('f'):undefined);if(q.get('walk')){const p=q.get('pos');startWalk(p?p.split(',').map(Number):undefined);if(q.get('wr'))wShow(q.get('wr'));if(q.get('wf')){camera.fov=+q.get('wf');camera.updateProjectionMatrix();}}if(q.get('plan'))showPlan();if(q.get('photo')==='0'||q.get('only')||q.get('walk'))setPhoto(false);}
-if(q.get('exp')){$('#bExp').click();}if(q.get('vrp')){VRP=q.get('vrp');vrOn(true);vrGo(VRP);vrPrev=true;}if(q.get('pano')){PANO=q.get('pano');if(q.get('pfx'))PANOFX=+q.get('pfx');}
+if(q.get('exp')){$('#bExp').click();}if(q.get('vrp')){VRP=q.get('vrp');vrOn(true);vrGo(VRP);vrPrev=true;wPn=true;}if(q.get('pano')){PANO=q.get('pano');if(q.get('pfx'))PANOFX=+q.get('pfx');}
 setFur(q.get('fur')!=='0');if(q.get('li'))LI=+q.get('li');if(q.get('std'))$('#std').classList.add('show');
 if(q.get('th')){autoRot=false;orb.th=+q.get('th');if(tween)tween.o.th=orb.th;}
 if(q.get('ph')){orb.ph=+q.get('ph');if(tween)tween.o.ph=orb.ph;}
