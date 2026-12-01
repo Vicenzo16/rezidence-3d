@@ -96,6 +96,7 @@ body.wph #wph{display:block}body.wph #bInfo,body.wph #bStd,body.wph #bDay,body.w
 #wph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #wph img.on{opacity:1}
 body.wpn #wph{background:none;pointer-events:none}body.wpn #wph img{display:none}body.wpn #wph .nav{pointer-events:auto}body.wpn #wph:after{background:linear-gradient(180deg,rgba(8,9,9,.4),transparent 16%,transparent 78%,rgba(8,9,9,.6))}
+#wphAng{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:92px;z-index:2;gap:8px;pointer-events:auto}body.wpn #wphAng{display:flex}#wphAng button{width:46px;height:46px;border-radius:50%;padding:0;font-size:15px;background:rgba(13,15,14,.55)}#wphAng button.on{background:var(--brass);color:#14110c;border-color:var(--brass)}@media(max-width:760px){#wphAng{left:18px;transform:none;bottom:auto;top:76px}#wphAng button{width:40px;height:40px}}
 #wphCap i{display:none;font-style:normal;margin-top:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}body.wpn #wphCap i{display:block}body.wpn #wphCap em{display:none!important}
 #wph:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,9,.55),transparent 22%,transparent 68%,rgba(8,9,9,.72));pointer-events:none}
 #wphCap{position:absolute;left:34px;bottom:30px;z-index:2;color:#f4efe4;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.6)}
@@ -227,7 +228,7 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
     <button class="btn" id="bVR">VR brýle</button>
   </div>
 </div>
-<div id="wph"><img id="wphA" alt=""><img id="wphB" alt=""><div id="wphCap"></div><button class="btn nav" id="wphP">‹</button><button class="btn nav" id="wphN">›</button></div>
+<div id="wph"><img id="wphA" alt=""><img id="wphB" alt=""><div id="wphCap"></div><div id="wphAng"><button class="btn on">1</button><button class="btn">2</button><button class="btn">3</button></div><button class="btn nav" id="wphP">‹</button><button class="btn nav" id="wphN">›</button></div>
 <div id="walkui"></div>
 <div id="mini"></div>
 <div id="hint"></div>
@@ -755,15 +756,16 @@ function solid(f,x,y){const bc=PLAN[f].balc;if(bc&&x>bc[0]+.04&&x<bc[2]-.04&&y>b
 function blocked(f,x,y){const r=.2;if(solid(f,x,y))return true;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(solid(f,x+Math.cos(a)*r,y+Math.sin(a)*r))return true;}return false;}
 function floorY(f,x,y){return FZ[f]+(f===1?fh1(x,y):0);}
 const WST={"1.02":[3.6,3.5,-0.675],"1.03":[2.4,4.5,0.447],"1.06":[3.33,7.91,-1.947],"1.05":[3.33,6.81,-1.043],"1.07":[0.75,10.25,-2.214],"1.08":[0.7,8.5,3.14],"1.01":[3.65,4.44,-1.509],"1.04":[1.82,5.41,-3.0],"1.09":[0.58,5.41,-3.032],"2.05":[3.75,4.6,-0.656],"2.03":[3.65,10.17,-1.011],"2.06":[0.58,3.29,-0.571],"2.04":[5.49,6.18,-2.338],"2.07":[2.07,5.95,0],"2.02":[2.25,9.0,0],"3.05":[6.55,2.8,1.197],"3.03":[3.65,8.07,-1.809],"3.06":[0.58,3.11,-0.599],"3.04":[5.49,5.49,-2.505],"3.02":[4.1,7.2,0],"4.04":[3.7,4.5,-0.65],"4.03":[3.34,7.46,-0.996],"4.05":[0.58,3.23,-0.62],"4.02":[0.58,9.19,-1.23],"4.01":[1.82,4.2,-2.975]};
-let wCur=null,wTop=0,wPn=false;const PN=r=>!!(PIMG[r]&&VST[r]);
+let wCur=null,wTop=0,wPn=false,wAng=0,wYawT=null;const WAC={};function wAngs(r){if(WAC[r])return WAC[r];const s=VST[r],F=+r[0],ray=y=>{let d=0;const fx=-Math.sin(y),fy=-Math.cos(y);while(d<9&&!blocked(F,s[0]+fx*(d+.15),s[1]+fy*(d+.15)))d+=.15;return d;};const sc=y=>(ray(y)+ray(y-.3)+ray(y+.3))/3;const c=[];for(let i=1;i<24;i++){const y=s[2]+i*Math.PI/12;c.push([sc(y),y]);}c.sort((p,q)=>q[0]-p[0]);const o=[s[2]],far=(y,m)=>o.every(z=>Math.abs(Math.atan2(Math.sin(y-z),Math.cos(y-z)))>=m);for(const m of[1.5,1.2,.9,.6]){for(const e of c){if(o.length<3&&far(e[1],m))o.push(e[1]);}if(o.length>=3)break;}while(o.length<3)o.push(s[2]+o.length*2.09);const n=y=>{let d=(y-s[2])%(2*Math.PI);if(d<0)d+=2*Math.PI;return d;};const rest=o.slice(1).sort((p,q)=>n(q)-n(p));return WAC[r]=[o[0],rest[0],rest[1]];}function wAngle(k,snap){if(!wPn||!wCur)return;wAng=((k%3)+3)%3;const t=wAngs(wCur)[wAng];if(snap||SHOT){walk.yaw=t;wYawT=null;}else{let d=t-walk.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));wYawT=walk.yaw+d;}walk.pitch=0;document.querySelectorAll('#wphAng button').forEach((b,i)=>b.classList.toggle('on',i===wAng));}const PN=r=>!!(PIMG[r]&&VST[r]);
 function wList(){return sel?sel.rooms.filter(r=>PN(r)||(WIMG[r]&&WST[r])):[];}
 function wShow(r){if(!WIMG[r]&&!PN(r))return;const pn=PN(r);wCur=r;const s=pn?VST[r]:WST[r];if(+r[0]!==curF){curF=+r[0];}walk.x=s[0];walk.y=s[1];walk.yaw=s[2];walk.pitch=0;walk.to=null;walk.h=floorY(curF,s[0],s[1]);
- document.body.classList.add('wph');document.body.classList.toggle('wpn',pn);if(pn){if(!wPn){wPn=true;vrOn(true);}vrPrev=true;VRP=r;vrGo(r);camera.fov=innerHeight>innerWidth?98:76;camera.updateProjectionMatrix();}else{if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);}}
+ document.body.classList.add('wph');document.body.classList.toggle('wpn',pn);if(pn){if(!wPn){wPn=true;vrOn(true);}vrPrev=true;VRP=r;vrGo(r);camera.fov=innerHeight>innerWidth?98:76;camera.updateProjectionMatrix();wAngle(0,true);}else{if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);}}
  if(!pn){const n=$('#wph'+(wTop?'A':'B')),o=$('#wph'+(wTop?'B':'A'));wTop=1-wTop;n.style.objectPosition='50% 50%';n.onload=()=>{n.classList.add('on');o.classList.remove('on');};n.src=WIMG[r];if(n.complete&&n.naturalWidth)n.onload();}
- const L=wList(),i=L.indexOf(r);$('#wphCap').innerHTML='<b>'+ROOMS[r][0]+'</b><span>'+String(ROOMS[r][1].toFixed(1)).replace('.',',')+' m² · '+(i+1)+' / '+L.length+'</span><small>Vizualizace interiéru podle projektu · návrh zařízení, ilustrační</small><em>↔ Tažením se rozhlédnete</em>'+(pn?'<i>Tažením se rozhlédnete dokola · šipkami další místnost</i>':'');
+ const L=wList(),i=L.indexOf(r);$('#wphCap').innerHTML='<b>'+ROOMS[r][0]+'</b><span>'+String(ROOMS[r][1].toFixed(1)).replace('.',',')+' m² · '+(i+1)+' / '+L.length+'</span><small>Vizualizace interiéru podle projektu · návrh zařízení, ilustrační</small><em>↔ Tažením se rozhlédnete</em>'+(pn?'<i>Tlačítky 1 · 2 · 3 změníte úhel pohledu · šipkami další místnost</i>':'');
  document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===r));const t=$('#bW3');if(t)t.textContent='Volný pohyb ve 3D';
  const nx=L[(i+1)%L.length];if(nx&&!pn&&WIMG[nx]){const p=new Image();p.src=WIMG[nx];}}
-function wHide(){wCur=null;if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);camera.fov=72;camera.updateProjectionMatrix();}document.body.classList.remove('wph','wpn');document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.remove('on'));const t=$('#bW3');if(t)t.textContent='Fotorealistický pohled';}
+function wHide(){wCur=null;wYawT=null;if(wPn){wPn=false;vrPrev=false;VRP=null;vrOn(false);camera.fov=72;camera.updateProjectionMatrix();}document.body.classList.remove('wph','wpn');document.querySelectorAll('#walkui .btn[data-r]').forEach(b=>b.classList.remove('on'));const t=$('#bW3');if(t)t.textContent='Fotorealistický pohled';}
+document.querySelectorAll('#wphAng button').forEach((b,i)=>b.onclick=()=>wAngle(i));addEventListener('keydown',e=>{if(wPn&&/^(Digit|Numpad)[123]$/.test(e.code))wAngle(+e.code.slice(-1)-1);});
 function wStep(d){const L=wList();if(!L.length)return;let i=L.indexOf(wCur);wShow(L[(i+d+L.length)%L.length]);}
 (function(){$('#wphP').onclick=()=>wStep(-1);$('#wphN').onclick=()=>wStep(1);let x0=null,p0=50,mv=0;const el=$('#wph');
  el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;x0=e.clientX;mv=0;const im=$('#wph'+(wTop?'B':'A'));p0=parseFloat(im.style.objectPosition)||50;});
@@ -783,7 +785,7 @@ function nearFree(f,x,y){for(let r=0;r<1.6;r+=.15)for(let k=0;k<12;k++){const a=
 $('#bWalk').onclick=()=>startWalk();
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Escape'){if($('#plan2d').classList.contains('show'))$('#plan2d').classList.remove('show');else if(mode==='walk')selectUnit(sel.id,curF);else if(mode==='unit')goHome();}});addEventListener('keyup',e=>{keys[e.code]=0;});
 function tryMove(dx,dy){const nx=walk.x+dx,ny=walk.y+dy;if(!blocked(curF,nx,ny)){walk.x=nx;walk.y=ny;return true;}if(!blocked(curF,nx,walk.y)){walk.x=nx;return true;}if(!blocked(curF,walk.x,ny)){walk.y=ny;return true;}return false;}
-function stepWalk(dt){let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;if(!wCur){if(keys.ArrowLeft)walk.yaw+=1.6*dt;if(keys.ArrowRight)walk.yaw-=1.6*dt;}else{f=0;s=0;}
+function stepWalk(dt){if(wYawT!==null){const d=wYawT-walk.yaw;if(Math.abs(d)<.002){walk.yaw=wYawT;wYawT=null;}else walk.yaw+=d*Math.min(1,dt*4.5);}let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA)s-=1;if(keys.KeyD)s+=1;if(!wCur){if(keys.ArrowLeft)walk.yaw+=1.6*dt;if(keys.ArrowRight)walk.yaw-=1.6*dt;}else{f=0;s=0;}
  const sp=2.4*dt;const fx=-Math.sin(walk.yaw),fy=-Math.cos(walk.yaw);
  if(f||s){walk.to=null;tryMove((fx*f+(-fy)*s)*sp,(fy*f+fx*s)*sp);}
  else if(walk.to){const dx=walk.to[0]-walk.x,dy=walk.to[1]-walk.y,d=Math.hypot(dx,dy);if(d<.06)walk.to=null;else{const st=Math.min(d,3.2*dt);if(!tryMove(dx/d*st,dy/d*st))walk.to=null;}}
@@ -800,7 +802,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 canvas.addEventListener('pointermove',e=>{
  if(ptr.has(e.pointerId)){const p=ptr.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const a=[...ptr.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch&&mode!=='walk'){orb.r=Math.max(8,Math.min(90,orb.r*pinch/d));tween=null;}pinch=d;return;}
-  if(mode==='walk'){walk.yaw+=dx*.0045;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+dy*.0045));}
+  if(mode==='walk'&&wPn){}else if(mode==='walk'){walk.yaw+=dx*.0045;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+dy*.0045));}
   else{tween=null;orb.th-=dx*.006;orb.ph=Math.max(.12,Math.min(1.5,orb.ph-dy*.005));if(moved>6&&mode==='home'&&autoRot){autoRot=false;$('#bRot').classList.remove('on');}}
  }else if(mode==='home'&&e.pointerType==='mouse'){const u=pickUnit(e);hot(u?u.id:null);const tip=$('#tip');if(u){tip.style.display='block';tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.textContent=u.name+' · '+u.disp+' · '+String(u.area).replace('.',',')+' m²';canvas.style.cursor='pointer';}else{tip.style.display='none';canvas.style.cursor='grab';}}
 });
@@ -919,7 +921,7 @@ setHint();$('#bDay').onclick=()=>{night=!night;setEnv(envLit);};$('#iDN').onclic
 let ONLY=false;const ONLYBG=new THREE.Color(0x171a19);const q=new URLSearchParams(location.search);night=q.get('night')==='1';setEnv(false);if(q.get('about'))$('#about').classList.add('show');if(q.get('solid'))scene.traverse(o=>{if(o.material&&o.material.opacity===.16){o.material.opacity=1;o.material.transparent=false;o.material.depthWrite=true;o.material.color.setHex(0xd9d2c0);o.material.needsUpdate=true;o.castShadow=true;}});if(q.get('hi')){hiFix=+q.get('hi');gardShow(0);}if(q.get('clean')){const st=document.createElement('style');st.textContent='body>*:not(canvas){display:none!important}';document.head.appendChild(st);}if(q.get('li'))LI=+q.get('li');
 if(q.get('iv'))iv=q.get('iv')==='g'?'g':+q.get('iv');if(night)$('#iDN').textContent='☀ Den';ivSet(ivSrc(iv),true);ivPolys();ivWarm();if(q.get('rot'))setTimeout(ivRot,600);
 if((q.get('shot')||q.get('u'))&&!q.get('intro'))introShow(false);if(q.get('ihot'))iHot(+q.get('ihot'));if(q.get('vp'))vpShow(+q.get('vp'));if(q.get('rt'))uRotAt(Math.round(+q.get('rt')*12));if(q.get('lb'))lbShow(+q.get('lb'),0);
-if(q.get('u')){selectUnit(+q.get('u'),q.get('f')?+q.get('f'):undefined);if(q.get('walk')){const p=q.get('pos');startWalk(p?p.split(',').map(Number):undefined);if(q.get('wr'))wShow(q.get('wr'));if(q.get('wf')){camera.fov=+q.get('wf');camera.updateProjectionMatrix();}}if(q.get('plan'))showPlan();if(q.get('photo')==='0'||q.get('only')||q.get('walk'))setPhoto(false);}
+if(q.get('u')){selectUnit(+q.get('u'),q.get('f')?+q.get('f'):undefined);if(q.get('walk')){const p=q.get('pos');startWalk(p?p.split(',').map(Number):undefined);if(q.get('wr'))wShow(q.get('wr'));if(q.get('wa'))wAngle(+q.get('wa'),true);if(q.get('wf')){camera.fov=+q.get('wf');camera.updateProjectionMatrix();}}if(q.get('plan'))showPlan();if(q.get('photo')==='0'||q.get('only')||q.get('walk'))setPhoto(false);}
 if(q.get('exp')){$('#bExp').click();}if(q.get('vrp')){VRP=q.get('vrp');vrOn(true);vrGo(VRP);vrPrev=true;wPn=true;}if(q.get('pano')){PANO=q.get('pano');if(q.get('pfx'))PANOFX=+q.get('pfx');}
 setFur(q.get('fur')!=='0');if(q.get('li'))LI=+q.get('li');if(q.get('std'))$('#std').classList.add('show');
 if(q.get('th')){autoRot=false;orb.th=+q.get('th');if(tween)tween.o.th=orb.th;}
