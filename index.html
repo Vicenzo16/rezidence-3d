@@ -235,6 +235,7 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
     <button class="btn" id="b2d">2D půdorys</button>
     <button class="btn" id="bPh">Otáčet ve 3D</button>
     <button class="btn" id="bVR">VR brýle</button>
+    <button class="btn wide" id="bShare">Poslat odkaz na byt</button>
   </div>
 </div>
 <div id="wph"><img id="wphA" alt=""><img id="wphB" alt=""><div id="wphCap"></div><div id="wphAng"><button class="btn on">1</button><button class="btn">2</button><button class="btn">3</button></div><button class="btn nav" id="wphP">‹</button><button class="btn nav" id="wphN">›</button></div>
@@ -803,7 +804,7 @@ function startWalk(pos,raw){if(!sel)return;setPhoto(false);mode='walk';tween=nul
  {const b=document.createElement('button');b.className='btn';b.id='bW3';b.textContent='Volný pohyb ve 3D';b.onclick=()=>{if(wCur)wHide();else{const L=wList().filter(r=>+r[0]===curF);const r0=PLAN[curF].rooms.find(r=>walk.x>=r[1]&&walk.x<=r[3]&&walk.y>=r[2]&&walk.y<=r[4]);wShow(r0&&L.includes(r0[0])?r0[0]:L[0]);}};ui.appendChild(b);}
  $('#mini').style.display='block';$('#mini').innerHTML=planSVG(curF,true)+'<div id="mroom"></div>';walk.rn=null;setHint();if(!pos&&!raw){const L=wList().filter(r=>+r[0]===curF);if(L.length)wShow(wCur&&L.includes(wCur)?wCur:L[0]);else wHide();}else wHide();}
 function nearFree(f,x,y){for(let r=0;r<1.6;r+=.15)for(let k=0;k<12;k++){const a=k*Math.PI/6;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!blocked(f,px,py))return[px,py];}return null;}
-$('#bWalk').onclick=()=>startWalk();
+$('#bWalk').onclick=()=>startWalk();$('#bShare').onclick=()=>{if(!sel)return;const b=$('#bShare'),u=location.href.split('?')[0].split('#')[0]+'?u='+sel.id,ok=()=>{b.textContent='Odkaz zkopírován ✓';setTimeout(()=>b.textContent='Poslat odkaz na byt',2200);};if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ébéniste · '+sel.name,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt('Odkaz na byt',u));else prompt('Odkaz na byt',u);};
 const keys={};addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Escape'){if($('#plan2d').classList.contains('show'))$('#plan2d').classList.remove('show');else if(mode==='walk')selectUnit(sel.id,curF);else if(mode==='unit')goHome();}});addEventListener('keyup',e=>{keys[e.code]=0;});
 const LSH={};function pjLeash(f,x,y){const R=PLAN[f].rooms.find(r=>x>=r[1]&&x<=r[3]&&y>=r[2]&&y<=r[4]);if(!R)return false;const id=R[0];if(!ROOMS[id]||!/Koupelna|WC/.test(ROOMS[id][0])||!VST[id])return false;const s=VST[id];let L=LSH[id];if(!L){L=LSH[id]=[];PLAN[f].rooms.filter(r=>r[0]===id).forEach(r=>{PLAN[f].op.forEach(o=>{if(o[4]!=='d')return;const cx=(o[0]+o[2])/2,cy=(o[1]+o[3])/2;if(cx>r[1]-.3&&cx<r[3]+.3&&cy>r[2]-.3&&cy<r[4]+.3)L.push([cx,cy]);});});}
  const d0=Math.hypot(x-s[0],y-s[1]);if(d0<=.22)return false;for(const p of L){const vx=p[0]-s[0],vy=p[1]-s[1],t=Math.max(0,Math.min(1,((x-s[0])*vx+(y-s[1])*vy)/(vx*vx+vy*vy)));if(Math.hypot(x-s[0]-vx*t,y-s[1]-vy*t)<=.2)return false;}return true;}
