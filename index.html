@@ -206,7 +206,7 @@ body.photo #labels,body.photo #hint,body.photo #note,body.photo #shade{display:n
 <div id="vp"><button class="btn" id="vpX">Zavřít ✕</button><video id="vpV" controls playsinline preload="auto"></video><div id="vpCap"></div></div>
 <div id="load"><div class="caps">Praha 8 · Libeň</div><h1 class="serif">Ébéniste</h1><div class="serif" style="font-size:20px;letter-spacing:.08em;color:#e3cc9a;margin-bottom:14px">Rezidence Na Truhlářce</div><div class="caps" style="color:#a39d8e">načítám model</div></div>
 <canvas id="c"></canvas>
-<div id="uPhoto"><img id="uImg" alt="Vizualizace bytu"><canvas id="uVid" width="960" height="540"></canvas><div id="uAng"><span>Pohled</span><button data-a="0" class="on">1</button><button data-a="1">2</button><button data-a="2">3</button><button data-a="3">4</button></div><div id="uCap">Vizualizace bytu podle projektu · zařízení ilustrační. Tmavé plochy jsou schodiště a společné prostory, nejsou součástí bytu. Přesné rozměry ve 2D půdorysu.</div></div>
+<div id="uPhoto"><img id="uImg" alt="Vizualizace bytu"><canvas id="uVid" width="2560" height="1440"></canvas><div id="uAng"><span>Pohled</span><button data-a="0" class="on">1</button><button data-a="1">2</button><button data-a="2">3</button><button data-a="3">4</button></div><div id="uCap">Vizualizace bytu podle projektu · zařízení ilustrační. Tmavé plochy jsou schodiště a společné prostory, nejsou součástí bytu. Přesné rozměry ve 2D půdorysu.</div></div>
 <div id="shade"></div>
 <div id="labels"></div>
 <div id="brand"><div class="caps">Praha 8 – Libeň · Na Truhlářce 37</div><h1 class="serif">Ébéniste</h1><div class="serif sub2">Rezidence Na Truhlářce</div><p>Čtyři byty 3+kk po kompletní rekonstrukci · vlastní zahrada · pařížský styl</p></div>
@@ -645,15 +645,19 @@ function vpShow(u){const v=$('#vpV');v.src='vid/u'+u+'.mp4';$('#vpCap').innerHTM
 function vpHide(){const v=$('#vpV');v.pause();v.removeAttribute('src');v.load();$('#vp').classList.remove('show');}
 $('#vpX').onclick=vpHide;$('#vp').onclick=e=>{if(e.target.id==='vp')vpHide();};$('#vBtn').onclick=()=>sel&&vpShow(sel.id);$('#bVid').onclick=()=>sel&&vpShow(sel.id);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#vp').classList.contains('show'))vpHide();});
-(function(){const ph=$('#uPhoto'),im=$('#uImg'),c=$('#uVid'),cx=c.getContext('2d'),N=60;let x0=0,f0=0,dn=false,ld=0,F=[],cur=0,raf=0,vel=0,lx=0,lt=0,shown=false,tgt=null;
+(function(){const ph=$('#uPhoto'),im=$('#uImg'),c=$('#uVid'),cx=c.getContext('2d'),N=60;let x0=0,f0=0,dn=false,ld=0,F=[],cur=0,raf=0,vel=0,lx=0,lt=0,shown=false,tgt=null,H={},hv=0;
+ function hSrc(a){return 'rot/h'+sel.id+'_'+a+(furOn?'':'e')+'.jpg';}
+ function hGet(a){const k=hSrc(a);if(!H[k]){const g=new Image();g.decoding='async';g.onload=()=>{if(shown)ask();};g.src=k;H[k]=g;}return H[k];}
+ window.uRotRedraw=()=>{if(shown)ask();};window.uRotView=()=>hv;
  function ask(){if(!raf)raf=requestAnimationFrame(draw);}
  function load(){if(!sel||ld===sel.id)return;ld=sel.id;const A=[];F=A;for(let i=0;i<N;i++){const g=new Image();g.decoding='async';g.onload=()=>{if(shown&&F===A)ask();};g.src='rot/r'+sel.id+'_'+String(i+1).padStart(2,'0')+'.jpg';A.push(g);}}
- function draw(){raf=0;if(!F.length)return;if(tgt!==null){let d=((tgt-cur)%N+N)%N;if(d>N/2)d-=N;if(Math.abs(d)<.5){cur=tgt;tgt=null;}else{cur+=Math.sign(d)*Math.min(1,Math.abs(d));ask();}}
+ function draw(){raf=0;if(!F.length)return;if(tgt!==null&&!furOn){cur=tgt;tgt=null;}if(tgt===null&&hv===0){c.classList.remove('on');return;}if(tgt!==null){let d=((tgt-cur)%N+N)%N;if(d>N/2)d-=N;if(Math.abs(d)<.5){cur=tgt;tgt=null;if(hv===0){c.classList.remove('on');return;}}else{cur+=Math.sign(d)*Math.min(1,Math.abs(d));ask();}}
   const i=((Math.round(cur)%N)+N)%N;let g=null;for(let k=0;k<=N/2&&!g;k++){const a=F[(i+k)%N],b=F[(i-k+N)%N];if(a.complete&&a.naturalWidth)g=a;else if(b.complete&&b.naturalWidth)g=b;}
+  if(tgt===null&&hv>0&&sel){const h=hGet(hv);if(h.complete&&h.naturalWidth)g=h;}
   if(!g)return;cx.drawImage(g,0,0,c.width,c.height);c.classList.add('on');}
- window.uRotReset=()=>{ld=0;F=[];cur=0;vel=0;tgt=null;shown=false;c.classList.remove('on');uAngOn(0);};
+ window.uRotReset=()=>{ld=0;F=[];cur=0;vel=0;tgt=null;hv=0;shown=false;c.classList.remove('on');uAngOn(0);};
  function uAngOn(a){document.querySelectorAll('#uAng button').forEach(b=>b.classList.toggle('on',+b.dataset.a===a));}
- document.querySelectorAll('#uAng button').forEach(b=>b.onclick=()=>{if(!sel)return;load();shown=true;tgt=+b.dataset.a*15;uAngOn(+b.dataset.a);ask();});
+ document.querySelectorAll('#uAng button').forEach(b=>b.onclick=()=>{if(!sel)return;load();shown=true;hv=+b.dataset.a;if(hv)hGet(hv);tgt=hv*15;uAngOn(hv);if(window.uFurImg)uFurImg();ask();});
  window.uRotWarm=load;window.uRotAt=f=>{load();shown=true;cur=f;ask();};
  im.addEventListener('dragstart',e=>e.preventDefault());
  })();
@@ -666,10 +670,10 @@ function iPick(id){introShow(false);selectUnit(id);}
 const NS='http://www.w3.org/2000/svg';
 // uhly domu: klikaci plochy bytu [x,y...] a popisky [kotva x, kotva y, strana]
 const IVP=[
- {4:'300,190 420,60 500,45 610,115 790,145 805,240 490,345 268,290',3:'268,290 490,348 790,262 790,352 490,462 275,400',2:'275,400 490,462 790,352 790,455 585,545 490,580 385,552 385,440 275,412',1:'490,580 585,545 598,560 600,630 490,598'},
- {4:'340,150 400,120 560,100 610,20 650,15 760,115 765,200 610,255 315,205',3:'315,205 610,262 765,205 762,318 610,365 330,295',2:'330,295 610,365 762,318 762,410 610,470 330,392',1:'330,392 610,470 762,410 762,500 610,572 345,480'},
- {4:'555,128 690,100 740,70 860,25 815,200 780,245 550,215',3:'550,215 780,245 780,355 557,345',2:'557,345 780,355 780,445 557,425',1:'557,425 780,445 780,522 557,530'},
- {4:'605,58 690,60 775,118 925,165 1020,322 690,350 640,180',3:'690,350 1000,325 995,438 690,450',2:'690,450 995,438 995,537 870,548 870,478 690,490',1:'870,548 995,537 995,578 870,590'}];
+ {4:'268,289 281,254 307,239 307,185 303,174 327,162 416,58 480,42 607,116 789,144 792,240 810,246 806,254 490,345',3:'279,296 490,348 790,262 790,352 490,462 279,402',2:'279,402 490,462 790,352 790,455 585,545 490,580 385,552 385,440 279,412',1:'490,580 585,545 598,560 600,630 490,598'},
+ {4:'314,204 394,143 392,120 420,112 420,94 475,87 568,19 608,15 683,106 756,113 764,200 610,258',3:'328,215 610,262 764,205 762,318 610,365 331,295',2:'331,295 610,365 762,318 762,410 610,470 365,402 366,378 331,360',1:'365,402 610,470 762,410 762,500 610,572 366,484'},
+ {4:'550,123 696,91 820,22 871,26 830,128 781,243 777,252 536,221 536,214 553,209',3:'555,224 777,253 780,355 557,345',2:'557,345 780,355 780,445 557,425',1:'557,425 780,445 780,522 557,530'},
+ {4:'607,59 690,60 776,118 926,164 923,240 1022,319 1025,328 692,358 693,348',3:'691,359 999,330 995,438 690,450',2:'690,450 995,438 995,537 870,548 870,478 690,490',1:'870,548 995,537 995,578 870,590'}];
 const IVL=[{4:[790,200,1],3:[790,305,1],2:[790,405,1]},{4:[762,160,1],3:[762,262,1],2:[762,365,1],1:[762,455,1]},{4:[553,170,-1],3:[553,285,-1],2:[557,385,-1],1:[557,478,-1]},{4:[965,245,1],3:[997,382,1],2:[995,488,1]}];
 const IGP={1:'522,405 800,400 848,588 535,600',2:'220,450 445,440 450,620 205,630',4:'535,605 850,592 885,756 545,756',3:'205,640 450,632 455,756 185,756'};
 const IGL={1:[690,530],2:[330,535],4:[705,662],3:[325,668]};
@@ -855,7 +859,8 @@ $('#b2d').onclick=showPlan;$('#pClose').onclick=()=>$('#plan2d').classList.remov
 $('#pPrint').onclick=()=>{const w=open('','_blank');if(!w)return;w.document.write('<html><head><title>'+sel.name+' – půdorys</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#f4efe4;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{display:flex;height:186mm}.sv{flex:1;display:flex;align-items:center;justify-content:center;padding:6mm}.sv svg{max-width:100%;max-height:100%}.side{width:70mm;border-left:1px solid #d8cfbb;padding:10mm 8mm}.caps{text-transform:uppercase;letter-spacing:.2em;font-size:8pt;color:#8a6d35}h3{font-family:Georgia,serif;font-weight:400;font-size:26pt;margin:4px 0}table{width:100%;font-size:9.5pt;border-collapse:collapse;margin-top:14px}td{padding:4px 0;border-bottom:1px solid #e2dac8}td:last-child{text-align:right}small{display:block;margin-top:20px;color:#7d7566;font-size:7.5pt;line-height:1.5}button{display:none}</style></head><body><div class="sheet"><div class="sv">'+$('#pSvg').innerHTML+'</div><div class="side">'+$('#pSide').innerHTML+'</div></div></body></html>');w.document.close();setTimeout(()=>w.print(),300);};
 
 let furOn=false;function setFur(v){furOn=v;for(let f=1;f<=4;f++)furG[f].visible=v;$('#bFur').classList.toggle('on',!v);$('#bFur').textContent=v?'Bez nábytku':'S nábytkem';renderer.shadowMap.needsUpdate=true;}
-$('#bFur').onclick=()=>{setFur(!furOn);if(mode==='unit')setPhoto(furOn&&curF===sel.floors[0]);};$('#bStd').onclick=()=>$('#std').classList.add('show');$('#sClose').onclick=()=>$('#std').classList.remove('show');$('#std').onclick=e=>{if(e.target.id==='std')$('#std').classList.remove('show');};
+window.uFurImg=()=>{if(!sel)return;$('#uImg').src=furOn?IMG['p'+sel.id]:'rot/h'+sel.id+'_0e.jpg';if(window.uRotRedraw)uRotRedraw();};
+$('#bFur').onclick=()=>{setFur(!furOn);if(mode==='unit')uFurImg();};$('#bStd').onclick=()=>$('#std').classList.add('show');$('#sClose').onclick=()=>$('#std').classList.remove('show');$('#std').onclick=e=>{if(e.target.id==='std')$('#std').classList.remove('show');};
 // ---------- VR
 $('#bVR').onclick=async()=>{if(!navigator.xr||!(await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false))){alert('VR režim se spustí v prohlížeči brýlí (Meta Quest Browser): otevřete v nich tuto stránku a klikněte na „VR brýle“. Na počítači a mobilu funguje „Projít byt“.');return;}
  if(!sel)return;wCur0=wCur;if(mode!=='walk')startWalk(undefined,1);wHide();const list=vrList();if(!list.length){alert('VR prohlídka potřebuje online verzi stránky.');return;}
@@ -993,7 +998,7 @@ if(q.get('iall'))setTimeout(()=>document.querySelectorAll('#iPolys polygon').for
 if((q.get('shot')||q.get('u'))&&!q.get('intro'))introShow(false);if(q.get('ihot'))iHot(+q.get('ihot'));if(q.get('vp'))vpShow(+q.get('vp'));if(q.get('rt'))uRotAt(Math.round(+q.get('rt')*12));if(q.get('lb'))lbShow(+q.get('lb'),0);
 if(q.get('u')){selectUnit(+q.get('u'),q.get('f')?+q.get('f'):undefined);if(q.get('walk')){const p=q.get('pos');startWalk(p?p.split(',').map(Number):undefined);if(q.get('wr'))wShow(q.get('wr'));if(q.get('wa'))wAngle(+q.get('wa'),true);if(q.get('pjd')){PJ.dbg=1;if(PJ.U)PJ.U.dbg.value=1;}if(q.get('wpi'))walk.pitch=+q.get('wpi');if(q.get('wp')){const a=q.get('wp').split(',').map(Number);walk.x=a[0];walk.y=a[1];if(a.length>2)walk.yaw=a[2];}if(q.get('wf')){camera.fov=+q.get('wf');camera.updateProjectionMatrix();}}if(q.get('plan'))showPlan();if(q.get('photo')==='0'||q.get('only')||q.get('walk'))setPhoto(false);}
 if(q.get('exp')){$('#bExp').click();}if(q.get('vrp')){VRP=q.get('vrp');vrOn(true);vrGo(VRP);vrPrev=true;wPn=true;}if(q.get('sky')){SKYF=+q.get('sky');VST.sky=[CX,CZ,0];PANO='sky';}if(q.get('pano')){PANO=q.get('pano');if(q.get('pfx'))PANOFX=+q.get('pfx');}
-setFur(q.get('fur')!=='0');if(q.get('li'))LI=+q.get('li');if(q.get('std'))$('#std').classList.add('show');
+setFur(q.get('fur')!=='0');if(sel&&mode==='unit'){uFurImg();if(q.get('ua'))document.querySelector('#uAng button[data-a="'+q.get('ua')+'"]').click();}if(q.get('li'))LI=+q.get('li');if(q.get('std'))$('#std').classList.add('show');
 if(q.get('th')){autoRot=false;orb.th=+q.get('th');if(tween)tween.o.th=orb.th;}
 if(q.get('ph')){orb.ph=+q.get('ph');if(tween)tween.o.ph=orb.ph;}
 if(q.get('r')){orb.r=+q.get('r');if(tween)tween.o.r=orb.r;}if(q.get('ty')){orb.t.y=+q.get('ty');if(tween)tween.o.t.y=orb.t.y;}
